@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScopeSchool</title>
+<meta name="claude:search" content="An interactive course on video scopes for beginner colorists and editors, in ten lessons. Students grade real photos with color wheels or sliders, watch the histogram, waveform, RGB parade and vectorscope respond, and solve challenges. Also covers balancing, shot matching, legal levels and HDR. Dark grading-room look with lavender bands. Also: color correction trainer, video scope simulator, color wheel practice.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<nav id="bar"><a id="brand" href="#home">ScopeSchool</a><span id="total"></span></nav>
+<div id="home">
+  <section id="hero"><div class="wrap"><h1>Learn to read the scopes</h1><p>Hands-on lessons for new colorists and editors. Ten lessons. Grade real pictures, watch the scopes move, and learn what they are telling you.</p><a class="btn" id="begin" href="#why">Start the course</a></div></section>
+  <section class="paper"><div class="wrap"><h2>The lessons</h2><div id="list"></div></div></section>
+  <section id="teach"><div class="wrap"><h2>For teachers</h2><div class="three"><div><h3>Nothing to install</h3><p>It runs in a web browser on a laptop, Chromebook, tablet or phone. Students do not sign up for anything here.</p></div><div><h3>Send one lesson</h3><p>Every lesson has its own link. Open the lesson and copy the address.</p></div><div><h3>Works with any software</h3><p>The lessons do not depend on one editing program. The ideas carry over to DaVinci Resolve, Premiere Pro, Final Cut Pro and others.</p></div></div></div></section>
+</div>
+<div id="lesson" hidden>
+<section class="paper" id="intro"><div class="wrap"><div><h1 id="title"></h1><p class="lead" id="lead"></p><div id="plain"></div><a class="btn" href="#lab" id="tolab">Go to the picture</a></div><div id="art"></div><div class="three" id="facts"></div></div></section>
+<header class="wrap" id="lab"><h2>Try it on a shot</h2><p id="try"></p></header>
+<main class="wrap">
+  <div id="left">
+    <div id="view"><div id="monitor"><div id="glass"><canvas id="picture" role="img"></canvas><div id="screen"></div><div id="pins"></div><div id="cover" hidden>The picture is hidden. Read the scope.</div></div></div>
+      <div id="scope"><div id="pick" role="group" aria-label="Scope"></div><div id="heads"><span>Red</span><span>Green</span><span>Blue</span></div><div id="wave"><canvas id="trace" width="840" height="300" role="img"></canvas><div id="marks"></div><div id="ticks"></div></div></div></div>
+    <p id="read" role="status"></p>
+    <div id="tiles"></div>
+    <div id="graph" hidden></div>
+  </div>
+  <div id="side">
+    <div class="row" id="bench"><label for="shot" class="sr">Shot</label><select id="shot"></select><button id="before" aria-pressed="false">Before</button><button id="spots" aria-pressed="true">Spots</button><button id="extra" aria-pressed="false" hidden></button><button id="reset">Reset</button></div>
+    <div id="now" hidden></div>
+    <div id="settings" hidden></div>
+    <div id="mode" class="row" role="group" aria-label="Grading controls"><button data-m="wheels">Color wheels</button><button data-m="sliders">Sliders</button></div>
+    <div id="wheels"></div><div id="controls"></div>
+  </div>
+</main>
+<section id="task"><div class="wrap"><h2>Challenges</h2><div class="row" id="tabs"></div><div id="goal"><div><h3 id="gt"></h3><p id="gd"></p><button id="setup">Set up this challenge</button></div><div><ul id="checks"></ul><div id="ask"></div></div></div><div id="quiz"></div><p id="won" role="status"></p></div></section>
+<section id="more" hidden><div class="wrap"><h2 id="moret"></h2><p id="morep"></p><div class="three" id="morel"></div></div></section>
+<section class="paper" id="science"><div class="wrap"><h2>The science</h2><div id="sci"></div>
+  <p id="src">The photos are real. The casts and faults were added here so there is something to fix. Portrait of Eileen Collins: NASA, public domain. Launch pad: SpaceX, released to the public domain. Coffee: Rachel Michetti, CC0. The people and companies shown have no connection to this course. For exposure on set, take the partner course, <a href="https://rye-jenkins.github.io/your1stAC/">Your 1st AC</a>.</p></div></section>
+<nav id="next" class="wrap" aria-label="Lessons"><a id="prevl"></a><a id="nextl"></a></nav>
+</div>
+<script src="photos.js"></script><script src="grade.js"></script><script src="lesson.js"></script><script src="app.js"></script>
+</body></html>
