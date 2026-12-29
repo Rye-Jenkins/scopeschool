@@ -58,7 +58,7 @@ const scopeNow = () => { const all = L.scopes.filter(k => VIEW[k]); return all.i
 const TILE = {
   cast: v => [castText(v), `R ${n10(v[0])}, G ${n10(v[1])}, B ${n10(v[2])}`],
   level: v => [pc(luma(v)), `${n10(luma(v))} of 1023`],
-  skin: v => satOf(v) < 6 ? ['No strong hue', `Saturation ${Math.round(satOf(v))}%`] : [Math.abs(fromSkin(v)) <= 25 ? skinText(v) : `${Math.round(hueOf(v))}\u00b0`, `Saturation ${Math.round(satOf(v))}%`],
+  skin: v => satOf(v) < 6 ? ['No strong hue', `Saturation ${Math.round(satOf(v))}%`] : [Math.abs(fromSkin(v)) <= 25 ? skinText(v) : `${Math.round(hueOf(v))}\u00b0`, `Saturation ${Math.round(satOf(v))}%, brightness ${pc(luma(v))}`],
   code: v => [SCALES.video.say(luma(v)), `R ${SCALES.video.say(v[0])}, G ${SCALES.video.say(v[1])}, B ${SCALES.video.say(v[2])}`],
   nits: v => [sayNits(nits(luma(v))) + ' nits', pc(pq(nits(luma(v)))) + ' on the scale'],
   match: (v, r, i) => [same(i, '')[1](r), `Wide ${r.ref[i].map(n10).join(', ')}. Close ${v.map(n10).join(', ')}`]
@@ -74,8 +74,8 @@ function draw() {
   const shot = SHOTS[s.shot], g = before ? NEUTRAL : s.grade, k = scopeNow(), T = L.tasks[s.task], answered = T.ask && s.ans[s.task] === T.ask[2], hide = s.live && T.hide && !answered ? T.hide : '', face = L.id === 'vectorscope' || L.id === 'balance';
   Shot.render(shot, s.came, g, SCALES[L.scale || 'full']); Shot.picture($('picture'), L.above && s.extra);
   const cv = $('trace'), vec = k === 'vector'; if (cv.width !== (vec ? 460 : 840)) { cv.width = vec ? 460 : 840; cv.height = vec ? 460 : 300; }
-  const canMask = face && vec && shot.mask, mask = canMask && s.extra ? shot.mask : null; Shot.scopes[k](cv, mask); cv.setAttribute('aria-label', VIEW[k] + ' of the picture. The marked spots are listed below it.');
-  $('scope').className = k; $('monitor').className = shot.pair ? 'pair' : ''; $('heads').hidden = k !== 'parade';
+  const canMask = face && vec && shot.mask, mask = canMask && s.extra ? [shot.mask].flat(shot.mask[0].length ? 1 : 0) : null; Shot.scopes[k](cv, mask); cv.setAttribute('aria-label', VIEW[k] + ' of the picture. The marked spots are listed below it.');
+  $('scope').className = k; $('monitor').className = shot.pair ? 'pair' : shot.photo === 'people' ? 'wide' : ''; $('heads').hidden = k !== 'parade';
   html('pick', L.scopes.filter(x => VIEW[x]).length > 1 ? L.scopes.filter(x => VIEW[x]).map(x => `<button data-s="${x}" aria-pressed="${x === k}">${VIEW[x]}</button>`).join('') : '');
   html('marks', vec ? '' : Shot.scale.marks.map(([y, a, b, edge]) => `<i class="${edge ? 'edge' : ''}" style="${k === 'hist' ? 'left' : 'top'}:${(k === 'hist' ? y : 1 - y) * 100}%"><span>${a}</span><span>${b}</span></i>`).join(''));
   $('extra').hidden = !(canMask || L.above); $('extra').textContent = L.above ? 'Above 203' : 'Face only'; $('extra').setAttribute('aria-pressed', !!s.extra);
@@ -91,7 +91,7 @@ function draw() {
   html('ticks', (s.spots ? shot.spots.map((q, i) => (r.ref ? tick((shot.ref[i][0] + 2) / w, r.ref[i], q[0], 'ref') : '') + tick((q[2] + half) / w, r[i], q[0])).join('') : '') + (now ? tick(pt.x / w, now, '') : ''));
   const say = Shot.scale.say, kind = L.tile || 'cast';
   $('read').textContent = now && hide !== 'picture' ? `This spot: ${kind === 'level' || kind === 'nits' ? TILE[kind](now).join(', ') : `red ${say(now[0])}, green ${say(now[1])}, blue ${say(now[2])}. ${kind === 'skin' ? TILE.skin(now).join(', ') : castText(now) + (castText(now) === 'Neutral' ? '' : ' compared with the others')}`}.` : kind === 'cast' ? TILE_HINT : '';
-  html('tiles', shot.spots.map((q, i) => { const [a, b] = TILE[kind](r[i], r, i); return `<div><span>${q[0]}. ${hide.match(/picture|pins/) ? 'Hidden' : q[1]}</span><b>${a}</b><small>${b}</small></div>`; }).join('') + (shot.spots.length < 3 ? `<div><span>Clipped</span><b>${(r.clip * 100).toFixed(1)}%</b><small>of the picture</small></div>` : '')); $('tiles').className = shot.spots.length > 3 ? 'four' : '';
+  html('tiles', shot.spots.map((q, i) => { const [a, b] = TILE[kind](r[i], r, i); return `<div><span>${q[0]}. ${hide.match(/picture|pins/) ? 'Hidden' : q[1]}</span><b>${a}</b><small>${b}</small></div>`; }).join('') + (shot.spots.length < 3 ? `<div><span>Clipped</span><b>${(r.clip * 100).toFixed(1)}%</b><small>of the picture</small></div>` : '')); $('tiles').className = shot.spots.length === 4 ? 'four' : '';
   $('graph').hidden = !L.scopes.includes('graph'); if (!$('graph').hidden) html('graph', graph(g));
   html('sci', L.science.map(([t, f]) => `<div><h3>${t}</h3>${f(r)}</div>`).join(''));
   drawTask(r);
@@ -148,7 +148,7 @@ function home() {
   const nx = LESSONS.find(l => count(l) < l.tasks.length) || LESSONS[0]; $('begin').href = '#' + nx.id; $('begin').textContent = LESSONS.some(count) ? 'Continue: ' + nx.name : 'Start the course';
 }
 // The shots a lesson offers. Its own version of a photo comes first, so names never repeat.
-function shotKeys() { if (L.shots) return L.shots; const seen = {}; return [L.shot, 'ramp', 'portrait', 'launch', 'coffee'].filter(k => !seen[SHOTS[k].name] && (seen[SHOTS[k].name] = 1)); }
+function shotKeys() { if (L.shots) return L.shots; const seen = {}; return [L.shot, 'ramp', 'portrait', 'people', 'suit', 'launch', 'coffee'].filter(k => !seen[SHOTS[k].name] && (seen[SHOTS[k].name] = 1)); }
 let here = '';
 function route() {
   const id = location.hash.slice(1); if (id === 'lab') return;

@@ -123,11 +123,12 @@ const Shot = (() => {
     n.forEach((a, c) => { g.beginPath(); g.moveTo(0, h); a.forEach((v, i) => { const y = h - Math.min(1, Math.sqrt(v / top)) * h * 0.94; g.lineTo(i / B * w, y); g.lineTo((i + 1) / B * w, y); }); g.lineTo(w, h); if (c < 3) { g.fillStyle = `rgba(${INK[c]},.42)`; g.fill(); } else { g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); } });
   }
   // Direction is the hue and distance from the middle is the saturation. Brightness is not shown.
-  const VS = 0.95;
+  let VS = 0.95; // Face only also zooms in, because skin sits near the middle
   function vector(cv, mask) {
+    VS = mask ? 2.2 : 0.95;
     const z = cv.width, n = new Uint16Array(z * z), col = new Float32Array(z * z * 3); let used = 0;
     for (let y = 0, j = 0; y < p.h; y++) for (let x = 0; x < p.w; x++, j += 3) {
-      if (mask && ((x - mask[0]) / mask[2]) ** 2 + ((y - mask[1]) / mask[3]) ** 2 > 1) continue; used++;
+      if (mask && !mask.some(m => ((x - m[0]) / m[2]) ** 2 + ((y - m[1]) / m[3]) ** 2 <= 1)) continue; used++;
       const Y = LUMA[0] * out[j] + LUMA[1] * out[j + 1] + LUMA[2] * out[j + 2], u = Math.round(z / 2 + (out[j + 2] - Y) / 1.8556 * z * VS), v = Math.round(z / 2 - (out[j] - Y) / 1.5748 * z * VS); if (u < 0 || v < 0 || u >= z || v >= z) continue;
       const o = v * z + u; n[o]++; for (let c = 0; c < 3; c++) col[o * 3 + c] += out[j + c] - Y;
     }
@@ -137,7 +138,7 @@ const Shot = (() => {
     const at = v => { const [b, r] = chroma(v); return [z / 2 + b * z * VS, z / 2 - r * z * VS]; };
     g.strokeStyle = '#8a8a8a'; g.fillStyle = '#d6d6d6'; g.lineWidth = 1.5; g.font = '600 17px "Barlow Condensed",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.beginPath(); g.arc(z / 2, z / 2, z * 0.49, 0, 7); g.moveTo(z / 2 - 7, z / 2); g.lineTo(z / 2 + 7, z / 2); g.moveTo(z / 2, z / 2 - 7); g.lineTo(z / 2, z / 2 + 7); g.stroke();
-    for (const [t, v] of [['R', [1, 0, 0]], ['Mg', [1, 0, 1]], ['B', [0, 0, 1]], ['Cy', [0, 1, 1]], ['G', [0, 1, 0]], ['Yl', [1, 1, 0]]]) { const [x, y] = at(v.map(q => q * 0.75)); g.strokeRect(x - 9, y - 9, 18, 18); const [a, b] = at(v.map(q => q * 0.61)); g.fillText(t, a, b); }
+    if (mask) { g.textAlign = 'start'; g.fillText('Zoomed in', 14, 20); } else for (const [t, v] of [['R', [1, 0, 0]], ['Mg', [1, 0, 1]], ['B', [0, 0, 1]], ['Cy', [0, 1, 1]], ['G', [0, 1, 0]], ['Yl', [1, 1, 0]]]) { const [x, y] = at(v.map(q => q * 0.75)); g.strokeRect(x - 9, y - 9, 18, 18); const [a, b] = at(v.map(q => q * 0.61)); g.fillText(t, a, b); }
     const a = SKIN * Math.PI / 180; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(z / 2, z / 2); g.lineTo(z / 2 + Math.cos(a) * z * 0.49, z / 2 - Math.sin(a) * z * 0.49); g.stroke();
   }
   // Average level of a small square, one number for each channel.
@@ -153,6 +154,6 @@ const Shot = (() => {
     const at = q => { let t = 0; for (let i = 0; i < M; i++) { t += n[i]; if (t >= all * q) return scale.lo + i * step; } return scale.hi; };
     return { low: at(0.01), high: at(0.99), peak: at(0.9992), clip: clip / all, over: over / all };
   }
-  return { load, render, picture, scopes: { parade, wave, hist, vector }, probe, stats, VS, get size() { return p; }, get scale() { return scale; } };
+  return { load, render, picture, scopes: { parade, wave, hist, vector }, probe, stats, get VS() { return VS; }, get size() { return p; }, get scale() { return scale; } };
 })();
 const SKIN = 123; // the skin tone line, in degrees on the vectorscope
